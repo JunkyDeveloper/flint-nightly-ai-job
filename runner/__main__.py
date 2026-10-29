@@ -200,7 +200,7 @@ def night(report: Report, dry_run: bool) -> None:
     (STATE / "subjects-preview.md").write_text(preview)
 
     state = subjects.load_json(STATE / "subjects.json", {})
-    started, limit = 0, env_int("MAX_SUBJECTS_PER_NIGHT", 3)
+    started, limit = 0, env_int("MAX_SUBJECTS_PER_NIGHT", 10)
     try:
         first = interrupted_work(report, state)
         if first:

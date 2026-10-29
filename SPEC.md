@@ -19,7 +19,7 @@ Every night, an unattended AI workflow writes [Flint](https://github.com/FlintTe
 3. Each distinct implementation in a subject is tested exactly once (one representative). The PR lists which ids it covers and why.
 4. Nothing is ever pushed to `master`, and nothing is force-pushed.
 5. The run never needs a human. Every skill question is answered automatically, or the subject is given up.
-6. At most `MAX_SUBJECTS_PER_NIGHT` (3) subjects per night. On a usage limit the run stops cleanly and the rest carry over.
+6. At most `MAX_SUBJECTS_PER_NIGHT` (10) subjects per night. On a usage limit the run stops cleanly and the rest carry over.
 7. `/state/reports/<date>.md` exists after every run, including failed and SIGTERM-stopped ones.
 7b. A run cut off mid-subject loses no work: the next run detects it and resumes or restarts that subject first (D31).
 
@@ -220,7 +220,7 @@ systemd timer (server) → docker compose run agent --night
   agent      : python -m runner
                  ├─ preflight (server up, flintcli known-good test, tiny Haiku call)
                  ├─ subjects = groups.json (Haiku-reviewed once, frozen) ordered by priority.txt
-                 ├─ per subject (max 3):
+                 ├─ per subject (max 10):
                  │    worker A (PLAN_MODEL=opus, read-only tools, /flint-tests) → case plan
                  │    Haiku: review plan, answer questions, DONE/QUESTION/STUCK
                  │    worker B (EXEC_MODEL=sonnet, --resume) → write + run tests → JSON summary
