@@ -36,7 +36,7 @@ If you choose another path than `/opt/flint-ai-cronjob`, change `WorkingDirector
 
 - Copy the decompiled 26.2 source to the server as `minecraft_26.2/` in the repo folder (it's gitignored, so `git clone` doesn't bring it: use `rsync`/`scp`).
 - Tags come straight from `minecraft_26.2/data/minecraft/tags/{block,item}`. Nothing to copy. A new source folder brings matching tags with it.
-- **Must be 26.2**: FlintCLI `f2474b8` uses azalea `a8959f62`, which speaks 26.2 (protocol 776).
+- **Must be 26.2**: FlintCLI `8b5a3f3` uses azalea `a8959f62`, which speaks 26.2 (protocol 776).
 
 ## 4. Claude token (Pro subscription)
 
