@@ -9,7 +9,7 @@ Everything you need to provide, where it goes, and how to check it. Spec: `SPEC.
 | Claude token | `.env` → `CLAUDE_CODE_OAUTH_TOKEN=` | From `claude setup-token` (step 4). Valid 1 year |
 | GitHub token | `.env` → `GITHUB_TOKEN=` | Fine-grained PAT (step 5). Only the runner uses it, never Claude |
 | Your name + email | `.env` → `GIT_AUTHOR_NAME/EMAIL`, `GIT_COMMITTER_NAME/EMAIL` (prefilled in `.env.example`) | Commits are made as you |
-| Decompiled MC **26.2** source | `minecraft_26.2/` next to `compose.yaml` (gitignored, ~850 MB) | Mounted read-only at `/mc-src`. The vanilla tags are read from its `data/minecraft/tags/` |
+| Decompiled MC **26.3** source | `minecraft_26.3/` next to `compose.yaml` (gitignored, ~850 MB) | Mounted read-only at `/mc-src`. The vanilla tags are read from its `data/minecraft/tags/` |
 | What to test | `config/implemented.txt` | One `minecraft:<id>` per line. Edit any time, no rebuild |
 | What to test first | `config/priority.txt` | Ids or subject names, top first. Edit any time |
 | Timezone | `.env` → `TZ=` **and** the server (`timedatectl`) | Timer and deadline use local time |
@@ -32,11 +32,11 @@ cp .env.example .env && chmod 600 .env
 ```
 If you choose another path than `/opt/flint-ai-cronjob`, change `WorkingDirectory=` in `deploy/flint-ai-cronjob.service`.
 
-## 3. Minecraft 26.2 source and tags
+## 3. Minecraft 26.3 source and tags
 
-- Copy the decompiled 26.2 source to the server as `minecraft_26.2/` in the repo folder (it's gitignored, so `git clone` doesn't bring it: use `rsync`/`scp`).
-- Tags come straight from `minecraft_26.2/data/minecraft/tags/{block,item}`. Nothing to copy. A new source folder brings matching tags with it.
-- **Must be 26.2**: FlintCLI `8b5a3f3` uses azalea `a8959f62`, which speaks 26.2 (protocol 776).
+- Copy the decompiled 26.3 source to the server as `minecraft_26.3/` in the repo folder (it's gitignored, so `git clone` doesn't bring it: use `rsync`/`scp`).
+- Tags come straight from `minecraft_26.3/data/minecraft/tags/{block,item}`. Nothing to copy. A new source folder brings matching tags with it.
+- **Must be 26.3**: FlintCLI `fb7debb` uses azalea `fb3f3ea8`, which speaks 26.3 (protocol 777).
 
 ## 4. Claude token (Pro subscription)
 
@@ -82,7 +82,7 @@ docker compose build        # first build compiles flintcli, flint-validate, typ
 python3 -m unittest discover -s tests
 
 # Subject list without Claude, GitHub or Docker
-CONFIG_DIR=config STATE_DIR=state MC_SRC_DIR=minecraft_26.2 python3 -m runner --dry-run
+CONFIG_DIR=config STATE_DIR=state MC_SRC_DIR=minecraft_26.3 python3 -m runner --dry-run
 
 # Preflight: clone, MC server, flintcli known-good test, tiny Claude call   (Checkpoint 1a)
 docker compose run --rm agent --preflight
@@ -133,6 +133,6 @@ Test a night right now (it stops at `DEADLINE` or after 5h): `sudo systemctl sta
 |---------|-----|
 | `clone of … failed (GITHUB_TOKEN?)` | Token missing/expired or no access to the repo |
 | `Minecraft server not reachable` | `docker compose logs minecraft` (EULA, Java, download) |
-| `flintcli known-good test … failed` | MC version ≠ 26.2, or bot not op (check `OPS` worked in the server log) |
+| `flintcli known-good test … failed` | MC version ≠ 26.3, or bot not op (check `OPS` worked in the server log) |
 | `Claude token invalid` | Redo step 4 |
 | `Claude usage limit already reached` | Wait for the reset. The night is skipped |

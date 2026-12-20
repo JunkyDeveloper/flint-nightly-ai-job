@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 
 # ---- build: flintcli, flint-validate, typos -------------------------------------
-# azalea a8959f62 uses unstable const generics: nightly 2026-09-29 fails (E0284 in azalea-core bitset.rs).
-# FlintCLI 8b5a3f3 pins nightly-2026-08-21 in rust-toolchain.toml; image matches so rustup downloads nothing. Bump only together with FlintCLI.
-FROM rustlang/rust:nightly-trixie-2026-08-21 AS build
-ARG FLINTCLI_REF=8b5a3f3
-ARG FLINT_CORE_REV=a6f4d12c02cd37877d5b77e81b51477b16ab54c3
+# FlintCLI fb7debb (azalea fb3f3ea8 = 26.3) pins nightly-2026-11-17 in rust-toolchain.toml;
+# image matches so rustup downloads nothing. Bump only together with FlintCLI.
+FROM rustlang/rust:nightly-trixie-2026-11-17 AS build
+ARG FLINTCLI_REF=fb7debb
+ARG FLINT_CORE_REV=215d50daf3105d3b6655c9dc11af48cc9486732d
 ARG TYPOS_VERSION=1.47.2
 RUN mkdir -p /out \
  && git clone https://github.com/JunkyDeveloper/FlintCLI.git /src/flintcli \
@@ -23,8 +23,8 @@ RUN cargo install typos-cli --version "$TYPOS_VERSION" --locked --root /typos \
 # ---- final: runner + claude + tools ---------------------------------------------
 FROM debian:trixie-20261005-slim
 ARG CLAUDE_CODE_VERSION=2.1.296
-ARG FLINTCLI_REF=8b5a3f3
-ARG FLINT_CORE_REV=a6f4d12c02cd37877d5b77e81b51477b16ab54c3
+ARG FLINTCLI_REF=fb7debb
+ARG FLINT_CORE_REV=215d50daf3105d3b6655c9dc11af48cc9486732d
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       python3 git gh nodejs npm ripgrep netcat-openbsd sudo ca-certificates tzdata \

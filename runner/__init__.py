@@ -12,7 +12,7 @@ WORK = Path(os.environ.get("WORK_DIR", "/work"))
 REPO_DIR = WORK / "repo"        # runner-owned FlintBenchmark clone (has .git)
 SANDBOX = WORK / "sandbox"      # worker-owned copy without .git; claude works here
 MC_SRC = Path(os.environ.get("MC_SRC_DIR", "/mc-src"))
-TAGS = MC_SRC / "data" / "minecraft" / "tags"   # vanilla tags straight from the 26.2 source
+TAGS = MC_SRC / "data" / "minecraft" / "tags"   # vanilla tags straight from the 26.3 source
 FLINT_SPEC = Path("/opt/flint-core/src/test_spec.rs")
 MC_SERVER = os.environ.get("MC_SERVER", "localhost:25565")
 

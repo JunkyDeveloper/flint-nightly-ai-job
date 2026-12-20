@@ -13,7 +13,7 @@ Every night, an unattended AI workflow writes [Flint](https://github.com/FlintTe
 **Behavior (per night):**
 1. A run starts between 03:00 and 04:00 and has stopped by 09:00.
 2. Each finished subject produces exactly one PR on `JunkyDeveloper/FlintBenchmark` (base `master`). It contains only tests that:
-   - pass against the 26.2 vanilla server with `flintcli`
+   - pass against the 26.3 vanilla server with `flintcli`
    - match the behavior in the decompiled source (not shaped just to pass)
    - pass the same checks as the repo's CI (format, typos, `flint-validate`)
 3. Each distinct implementation in a subject is tested exactly once (one representative). The PR lists which ids it covers and why.
@@ -40,7 +40,7 @@ Every night, an unattended AI workflow writes [Flint](https://github.com/FlintTe
 - Entities, world generation, anything else the skill doesn't support (marked `unsupported`).
 - Notifications or alerts. A quiet failure is accepted.
 - Merging PRs, changing `master`, touching the upstream FlintBenchmark repo.
-- Fixing FlintCLI or flint-core. If they're incompatible with 26.2, that's a precondition.
+- Fixing FlintCLI or flint-core. If they're incompatible with 26.3, that's a precondition.
 - Running on the developer machine (server only). Any web UI or dashboard.
 
 ## Tech Stack
@@ -49,9 +49,9 @@ Every night, an unattended AI workflow writes [Flint](https://github.com/FlintTe
 |------|--------|-----------|
 | Runner | **Python 3 (3.12+), standard library only** (`subprocess`, `json`, `pathlib`, `argparse`) | base image tag |
 | Container | Docker + docker compose, `linux/amd64` | — |
-| MC server | `itzg/minecraft-server`, `TYPE=VANILLA`, `VERSION=26.2` | image tag (Phase 1 start) |
-| flintcli | `JunkyDeveloper/FlintCLI` @ `8b5a3f3` (azalea `a8959f62` = 26.2), Rust `nightly-2026-08-21` (FlintCLI rust-toolchain.toml; 2026-09-29 breaks azalea) | commit + nightly date |
-| flint-validate / spec | `FlintTestMC/flint-core` @ `a6f4d12c` | commit |
+| MC server | `itzg/minecraft-server`, `TYPE=VANILLA`, `VERSION=26.3` | image tag (Phase 1 start) |
+| flintcli | `JunkyDeveloper/FlintCLI` @ `fb7debb` (azalea `fb3f3ea8` = 26.3), Rust `nightly-2026-11-17` (FlintCLI rust-toolchain.toml) | commit + nightly date |
+| flint-validate / spec | `FlintTestMC/flint-core` @ `215d50da` | commit |
 | AI | Claude Code CLI (`claude -p`), Pro OAuth token. Opus = plan, Sonnet = exec, Haiku = supervisor | CLI version, `DISABLE_AUTOUPDATER=1` |
 | Skill | `flint-tests`, vendored unchanged | file checksum |
 | Git/PR | `git`, `gh` | image |
@@ -73,7 +73,7 @@ docker compose build
 docker compose run --rm agent --preflight
 
 # Show subjects + order, no Claude, no GitHub, no Docker
-CONFIG_DIR=config STATE_DIR=state MC_SRC_DIR=minecraft_26.2 python3 -m runner --dry-run
+CONFIG_DIR=config STATE_DIR=state MC_SRC_DIR=minecraft_26.3 python3 -m runner --dry-run
 
 # One subject by hand (Phase 1)
 docker compose run --rm agent --subject buttons --members minecraft:oak_button,minecraft:stone_button
@@ -106,7 +106,7 @@ compose.yaml               → services: minecraft, agent
 config/                    → owner-edited inputs, mounted ro → /config
   implemented.txt
   priority.txt
-minecraft_26.2/            → decompiled 26.2 source (gitignored), mounted ro → /mc-src;
+minecraft_26.3/            → decompiled 26.3 source (gitignored), mounted ro → /mc-src;
                              vanilla tags are read from its data/minecraft/tags/{block,item} (D30)
 runner/                    → Python package, run as `python -m runner`
   __main__.py              → argparse, modes (--preflight/--dry-run/--subject/--night)
@@ -195,7 +195,7 @@ def push_branch(repo: Path, branch: str) -> None:
 
 ## Constraints
 
-- **Versions are locked:** MC server = decompiled source = tags = **26.2**. flint-core spec rev = FlintCLI's flint-core rev. Preflight blocks the run on mismatch.
+- **Versions are locked:** MC server = decompiled source = tags = **26.3**. flint-core spec rev = FlintCLI's flint-core rev. Preflight blocks the run on mismatch.
 - **Network:** the MC server is offline-mode, with op for `flintmc_testbot` (via `deploy/ops.json`, offline UUID), and its port is never published. The agent uses the shared network namespace at `localhost:25565`.
 - **Host:** always-on x86_64 Linux server with Docker. The timer uses the server timezone, which must be the owner's.
 - **Claude:** Pro subscription. 5h + weekly limits are shared with the owner's daytime use. Usage credits off. API key = fallback.
@@ -206,7 +206,7 @@ def push_branch(repo: Path, branch: str) -> None:
 | Input | Location | Mode |
 |-------|----------|------|
 | `implemented.txt`, `priority.txt` | `config/` → `/config` | ro |
-| Decompiled MC 26.2 source + vanilla tags (`data/minecraft/tags`) | `minecraft_26.2/` (gitignored) → `/mc-src` | ro |
+| Decompiled MC 26.3 source + vanilla tags (`data/minecraft/tags`) | `minecraft_26.3/` (gitignored) → `/mc-src` | ro |
 | `flint-tests` skill | `vendor/` → image `~/.claude/skills/` | baked in |
 | `flintcli`, `flint-validate`, flint-core spec | built/cloned in Dockerfile at pinned commits | baked in |
 | FlintBenchmark | fresh clone per run → `/work` | rw |
@@ -216,7 +216,7 @@ def push_branch(repo: Path, branch: str) -> None:
 
 ```
 systemd timer (server) → docker compose run agent --night
-  minecraft  : vanilla 26.2, offline, flat world, fresh per run, no published port
+  minecraft  : vanilla 26.3, offline, flat world, fresh per run, no published port
   agent      : python -m runner
                  ├─ preflight (server up, flintcli known-good test, tiny Haiku call)
                  ├─ subjects = groups.json (Haiku-reviewed once, frozen) ordered by priority.txt
@@ -254,7 +254,7 @@ Title: Add Flint tests for <subject> (<n> blocks)
 
 ## Owner actions before Phase 1
 
-1. Decompiled **26.2** source in `minecraft_26.2/` (it includes the tags).
+1. Decompiled **26.3** source in `minecraft_26.3/` (it includes the tags).
 2. `.env` on the server (chmod 600): `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`) + `GITHUB_TOKEN` (fine-grained PAT, fork only).
 3. Usage credits off on the Pro account. Read the Pro consumer terms on unattended use.
 

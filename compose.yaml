@@ -6,7 +6,7 @@ services:
     environment:
       EULA: "TRUE"
       TYPE: VANILLA
-      VERSION: "26.2"
+      VERSION: "26.3"
       ONLINE_MODE: "FALSE"
       ENFORCE_SECURE_PROFILE: "FALSE"
       LEVEL_TYPE: FLAT
@@ -36,11 +36,11 @@ services:
         condition: service_healthy
     env_file: .env
     environment:
-      MC_VERSION: "26.2"
+      MC_VERSION: "26.3"
       MC_SERVER: localhost:25565
     volumes:
       - ./config:/config:ro
-      - ./minecraft_26.2:/mc-src:ro
+      - ./minecraft_26.3:/mc-src:ro
       - ./state:/state
       # Survive a killed run so interrupted work can be resumed (state/current.json):
       - sandbox:/work/sandbox                        # worker's working copy

@@ -116,13 +116,13 @@ class GroupStateTests(unittest.TestCase):
 
 
 class RealConfigTests(unittest.TestCase):
-    """Sanity check on the real config + 26.2 tags: every id lands in exactly one subject."""
+    """Sanity check on the real config + 26.3 tags: every id lands in exactly one subject."""
 
     def test_real_config_groups_cover_all_ids(self):
         ids_file = ROOT / "config" / "implemented.txt"
-        tags_dir = ROOT / "minecraft_26.2" / "data" / "minecraft" / "tags"
+        tags_dir = ROOT / "minecraft_26.3" / "data" / "minecraft" / "tags"
         if not ids_file.exists() or not tags_dir.is_dir():
-            self.skipTest("no config/implemented.txt or minecraft_26.2/")
+            self.skipTest("no config/implemented.txt or minecraft_26.3/")
         ids = s.read_ids(ids_file)
         groups = s.candidate_groups(ids, s.load_tags(tags_dir))
         self.assertTrue(s.validate_groups(groups, ids))
